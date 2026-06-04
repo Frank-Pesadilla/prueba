@@ -189,6 +189,45 @@ elif errores_semanticos:
 
 ---
 
+## Fase 10 — Mejora de ejemplos sintácticos y semánticos para defensa técnica
+
+**Fecha:** 04/06/2026 (continuación)
+
+**Objetivo:** ejemplos de error más completos y defendibles (contexto `saldo`/`retiro`, `si`/`sino` con bloques) sin tocar el compilador.
+
+**Cambios:**
+
+- `EJEMPLO_SINTACTICO`: `si saldo >= retiro` sin `:` antes del bloque `{` → error *Se esperaba ':', se encontró '{'*.
+- `EJEMPLO_SEMANTICO`: `total = saldo + 50` sin declarar `total` → *Variable 'total' no ha sido declarada.*
+- Actualización de `SEMANTICA_Y_PRUEBAS.md` (casos b y c).
+
+**Validación:** ambos omiten evaluación; mensajes estables en pruebas de consola.
+
+**No modificado:** parser, tokens, semántica, evaluador, `analizar_codigo()`.
+
+---
+
+## Fase 11 — Microajuste visual final para defensa técnica
+
+**Fecha:** 04/06/2026 (continuación)
+
+**Objetivo:** reforzar claridad del pipeline del compilador en la GUI sin alterar lógica de análisis ni ejemplos validados.
+
+**Cambios en `analizador_sintactico_codex_final.py` (solo presentación):**
+
+| Elemento | Detalle |
+|----------|---------|
+| Etiqueta de flujo | *Flujo: Código fuente → Léxico → Sintáctico → Semántico → Evaluación* (bajo encabezado) |
+| Resumen post-análisis | Etiqueta `resumen_label` con contadores de tokens y errores |
+| Consola | Línea final de resumen (tag `info`); separadores por fase sin cambiar mensajes |
+| Barra de herramientas | Mayor espaciado entre botones (`padx=8`) |
+| Estado | Sin cambio de textos (`listo`, `ejemplo avanzado cargado`, `análisis completado`, `errores detectados`) |
+| Limpiar editor | Borra también el resumen numérico |
+
+**No modificado:** tokens, parser, semántica, evaluador, constantes `EJEMPLO_*`, textos de fases y omisión de evaluación.
+
+---
+
 ## Estado al cierre de bitácora
 
-Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con interfaz **LexiK** (Fase 9) y limitaciones explícitas. Respaldo disponible para reversión manual si fuera necesario.
+Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con interfaz **LexiK** (Fase 11) y limitaciones explícitas. Respaldo disponible para reversión manual si fuera necesario.

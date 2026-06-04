@@ -755,13 +755,21 @@ si a > b:
 sino:
     mostrar(0)"""
 
-    EJEMPLO_SINTACTICO = """entero a = 10
-si a > 5
-    mostrar(a)"""
+    EJEMPLO_SINTACTICO = """entero saldo = 100
+entero retiro = 30
 
-    EJEMPLO_SEMANTICO = """entero a = 10
-a = "hola"
-mostrar(a)"""
+si saldo >= retiro
+    {
+        mostrar(saldo)
+    }
+sino:
+    {
+        mostrar(0)
+    }"""
+
+    EJEMPLO_SEMANTICO = """entero saldo = 100
+total = saldo + 50
+mostrar(total)"""
 
     EJEMPLO_AVANZADO = """entero contador = 3
 entero suma = 0
@@ -833,8 +841,24 @@ mostrar(x)
         ).pack(anchor='w', pady=(2, 0))
         tk.Frame(header, bg=self.COLORES["borde"], height=1).pack(fill=tk.X, pady=(10, 0))
 
+        # --- Flujo del compilador ---
+        flow_bar = tk.Frame(self.root, bg=self.COLORES["fondo_oscuro"], padx=12, pady=6)
+        flow_bar.pack(fill=tk.X, side=tk.TOP)
+        tk.Label(
+            flow_bar,
+            text="Flujo: Código fuente → Léxico → Sintáctico → Semántico → Evaluación",
+            font=self.font_pequeno, bg=self.COLORES["fondo_oscuro"],
+            fg=self.COLORES["acento_verde"]
+        ).pack(side=tk.LEFT)
+        self.resumen_label = tk.Label(
+            flow_bar, text="",
+            font=self.font_pequeno, bg=self.COLORES["fondo_oscuro"],
+            fg=self.COLORES["texto_secundario"]
+        )
+        self.resumen_label.pack(side=tk.RIGHT)
+
         # --- Barra de herramientas ---
-        toolbar = tk.Frame(self.root, bg=self.COLORES["fondo_panel"], padx=12, pady=8)
+        toolbar = tk.Frame(self.root, bg=self.COLORES["fondo_panel"], padx=12, pady=10)
         toolbar.pack(fill=tk.X, side=tk.TOP)
 
         botones = [
@@ -847,7 +871,7 @@ mostrar(x)
         ]
         for texto, comando, estilo_btn in botones:
             ttk.Button(toolbar, text=texto, command=comando, style=estilo_btn).pack(
-                side=tk.LEFT, padx=(0, 6)
+                side=tk.LEFT, padx=(0, 8), pady=2
             )
 
         self.estado_label = tk.Label(
@@ -1045,10 +1069,24 @@ mostrar(x)
     def limpiar_editor(self):
         self.editor.delete('1.0', tk.END)
         self.actualizar_numeros_linea()
+        self.resumen_label.config(text="")
         self._actualizar_estado('listo')
 
     def _consola_seccion(self, titulo):
         self.console.insert(tk.END, f"\n── {titulo} ──\n", 'fase')
+
+    def _actualizar_resumen(self, num_tokens, num_syn, num_sem):
+        texto = (
+            f"Tokens: {num_tokens}  |  Err. sintácticos: {num_syn}  |  "
+            f"Err. semánticos: {num_sem}"
+        )
+        self.resumen_label.config(text=texto)
+        self.console.insert(
+            tk.END,
+            f"\nResumen: {num_tokens} tokens, {num_syn} err. sintácticos, "
+            f"{num_sem} err. semánticos.\n",
+            'info',
+        )
 
     def actualizar_numeros_linea(self, event=None):
         lineas = self.editor.get('1.0', 'end-1c').split('\n')
@@ -1101,6 +1139,12 @@ mostrar(x)
             self.console.insert(tk.END, "Evaluación omitida por errores sintácticos.\n", 'info')
         elif errores_semanticos:
             self.console.insert(tk.END, "Evaluación omitida por errores semánticos.\n", 'info')
+
+        self._actualizar_resumen(
+            len(tokens),
+            len(analizador.errores_sintacticos),
+            len(errores_semanticos),
+        )
 
         if analizador.errores_sintacticos or errores_semanticos:
             self._actualizar_estado('errores detectados', 'error')

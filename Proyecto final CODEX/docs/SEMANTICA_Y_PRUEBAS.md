@@ -118,46 +118,60 @@ sino:
 
 ---
 
-### b) Error sintáctico
+### b) Error sintáctico (botón «Cargar error sintáctico»)
+
+**Qué demuestra:** estructura `si`/`sino` más realista; falla por **falta de `:`** tras la condición (regla concreta del mini-lenguaje).
 
 **Código:**
 
 ```text
-entero a = 10
-si a > 5
-    mostrar(a)
+entero saldo = 100
+entero retiro = 30
+
+si saldo >= retiro
+    {
+        mostrar(saldo)
+    }
+sino:
+    {
+        mostrar(0)
+    }
 ```
 
 **Resultado esperado:**
 
 | Fase | Resultado |
 |------|-----------|
-| Sintáctico | Al menos un error, p. ej. *Se esperaba ':', se encontró 'mostrar'* |
+| Sintáctico | Error, p. ej. *Se esperaba ':', se encontró '{'* (línea del bloque tras la condición) |
 | Evaluador | **No** ejecuta |
 | Consola | *Evaluación omitida por errores sintácticos.* |
-| Salida numérica | No debe aparecer salida de `mostrar` |
+| Salida numérica | No debe aparecer `100`, `0` ni otra salida de `mostrar` |
 
 ---
 
-### c) Error semántico
+### c) Error semántico (botón «Cargar error semántico»)
+
+**Qué demuestra:** uso de variable **no declarada** en asignación (`total`); la sintaxis es válida, falla la fase semántica.
 
 **Código:**
 
 ```text
-entero a = 10
-a = "hola"
-mostrar(a)
+entero saldo = 100
+total = saldo + 50
+mostrar(total)
 ```
 
 **Resultado esperado:**
 
 | Fase | Resultado |
 |------|-----------|
-| Sintáctico | Sin errores (si el programa es sintácticamente correcto) |
-| Semántico | *Error: No se puede asignar un valor de tipo 'texto' a la variable 'entero' (a).* (en línea separada) |
+| Sintáctico | Sin errores |
+| Semántico | *Error: Variable 'total' no ha sido declarada.* |
 | Evaluador | **No** ejecuta |
 | Consola | *Evaluación omitida por errores semánticos.* |
-| Salida | **No** debe imprimir `"hola"` |
+| Salida | **No** debe imprimir ningún resultado |
+
+**Caso alternativo (tipos):** `a = "hola"` en variable `entero` también es válido para demo de incompatibilidad de tipos; el botón actual prioriza *variable no declarada* por ser más didáctico en defensa.
 
 ---
 
