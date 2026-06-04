@@ -115,6 +115,60 @@ elif errores_semanticos:
 
 ---
 
+## Fase 6 — Personalización visual e identidad LexiK
+
+**Fecha:** 04/06/2026 (continuación)
+
+**Objetivo:** adaptar la presentación del proyecto con identidad propia (**LexiK**) sin alterar gramática, tokens, parser ni comportamiento de las pruebas de demo.
+
+**Cambios en `analizador_sintactico_codex_final.py` (solo GUI y textos):**
+
+| Cambio | Detalle |
+|--------|---------|
+| Título de ventana | LexiK - Laboratorio de Análisis Léxico, Sintáctico y Semántico |
+| Encabezado | Marca LexiK + subtítulo del curso de Compiladores |
+| Botón | Ejecutar análisis |
+| Pestañas | Análisis léxico, AST sintáctico |
+| Consola | Etiqueta *Resultado del análisis* |
+| Mensajes de éxito | Fase sintáctica / semántica completada sin errores. |
+| Paleta de colores | Tema oscuro azul/gris (legibilidad académica) |
+
+**Documentación:**
+
+- Nuevo `docs/README_LEXIK.md`
+- Actualización de `README_CODEX.md` (nota de adaptación, sin borrar historia)
+- Referencias de pruebas en `SEMANTICA_Y_PRUEBAS.md` alineadas a la UI LexiK
+
+**Justificación académica:** diferenciar el entorno de laboratorio del mini-lenguaje subyacente (Codex), mejorar claridad para el jurado o docente y mantener trazabilidad (no se afirma desarrollo desde cero).
+
+**No modificado:** `analizador_semantico.py`, `evaluador.py`, lista `tokens`, gramática, lógica de `analizar_codigo()` salvo cadenas de texto visibles.
+
+---
+
+## Fase 7 — Mejora de experiencia visual, reorganización de interfaz y herramientas de demo
+
+**Fecha:** 04/06/2026 (continuación)
+
+**Objetivo:** interfaz más profesional y útil para exposición académica, sin modificar léxico, gramática, parser, semántica ni evaluador.
+
+**Cambios en `analizador_sintactico_codex_final.py` (solo GUI):**
+
+| Mejora | Detalle |
+|--------|---------|
+| Layout | Encabezado en 3 líneas; `PanedWindow` horizontal (editor ~42%) y vertical en panel derecho (notebook ~58%, consola ~42%) |
+| Barra de herramientas | Ejecutar análisis, cargar 3 ejemplos probados, limpiar editor |
+| Editor | Fuente Consolas 11, más padding, borde sutil, texto inicial orientativo |
+| Consola | Secciones visuales por fase; tags de color (éxito, error, info); más altura |
+| Notebook | Pestañas con estilo `TNotebook.Tab`; columnas Treeview con encabezados |
+| Estado | Indicador: listo / analizando / análisis completado / errores detectados |
+| Ejemplos embebidos | Constantes `EJEMPLO_VALIDO`, `EJEMPLO_SINTACTICO`, `EJEMPLO_SEMANTICO` |
+
+**Botones de ejemplo:** insertan el código en el editor y actualizan numeración de líneas; **no** ejecutan el análisis automáticamente (el usuario pulsa «Ejecutar análisis»).
+
+**No modificado:** tokens, `AnalizadorSintactico`, `analizador_semantico.py`, `evaluador.py`, mensajes literales de fases y omisión de evaluación.
+
+---
+
 ## Estado al cierre de bitácora
 
-Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con limitaciones explícitas y respaldo disponible para reversión manual si fuera necesario.
+Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con interfaz **LexiK** (Fase 7) y limitaciones explícitas. Respaldo disponible para reversión manual si fuera necesario.

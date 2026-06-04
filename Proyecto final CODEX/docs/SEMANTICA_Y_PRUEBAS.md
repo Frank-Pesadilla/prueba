@@ -110,10 +110,10 @@ sino:
 
 | Fase | Resultado |
 |------|-----------|
-| Tokens | Lista visible en pestaña Tokens (tipos, lexemas) |
-| Sintáctico | Mensaje: *Análisis sintactico completado sin errores* |
-| AST | Árbol visible **una sola vez** |
-| Semántico | *Análisis semántico completado sin errores* |
+| Análisis léxico | Lista visible en pestaña **Análisis léxico** (tipos, lexemas) |
+| Sintáctico | Mensaje: *Fase sintáctica completada sin errores.* |
+| AST | Árbol visible **una sola vez** en pestaña **AST sintáctico** |
+| Semántico | *Fase semántica completada sin errores.* |
 | Evaluador | Ejecuta; consola: `15` y `1` (cada uno en su línea) |
 
 ---
@@ -174,7 +174,7 @@ mostrar(a)
 | 3 | `=` | `ASIGNACION` |
 | 4 | `5` | `NUMERO` |
 
-Útil para demostrar la fase léxica en la pestaña **Tokens** sin ejecutar el evaluador.
+Útil para demostrar la fase léxica en la pestaña **Análisis léxico** sin ejecutar el evaluador.
 
 ---
 
@@ -199,4 +199,4 @@ cd "c:\Users\franc\prueba\Proyecto final CODEX"
 python analizador_sintactico_codex_final.py
 ```
 
-Pegar cada caso → **Analizar** → revisar Tokens, Árbol Sintáctico y consola.
+Pegar cada caso → **Ejecutar análisis** → revisar Análisis léxico, AST sintáctico y Resultado del análisis.

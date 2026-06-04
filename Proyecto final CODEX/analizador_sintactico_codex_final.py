@@ -747,114 +747,295 @@ def tokenizar(codigo):
     return lista_tokens
 
 class CodexEditor:
+    EJEMPLO_VALIDO = """entero a = 10
+entero b = 5
+mostrar(a + b)
+si a > b:
+    mostrar(1)
+sino:
+    mostrar(0)"""
+
+    EJEMPLO_SINTACTICO = """entero a = 10
+si a > 5
+    mostrar(a)"""
+
+    EJEMPLO_SEMANTICO = """entero a = 10
+a = "hola"
+mostrar(a)"""
+
+    TEXTO_INICIAL = """# Escriba código Codex o use los botones de ejemplo en la barra superior.
+# Luego pulse «Ejecutar análisis».
+entero x = 0
+mostrar(x)
+"""
+
     def __init__(self, root):
         self.COLORES = {
-            "fondo_oscuro": "#2E3440",
-            "fondo_beige": "#abb2b9",
-            "fondo_editor": "#17202a",
-            "texto_principal": "#f7f9f9",
-            "texto_secundario": "#81A1C1",
-            "acento_verde": "#A3BE8C",
-            "acento_azul": "#17202a",
-            "error": "#BF616A",
-            "exito": "#B48EAD",
-            "borde": "#4C566A"
+            "fondo_oscuro": "#1e293b",
+            "fondo_panel": "#243447",
+            "fondo_beige": "#334155",
+            "fondo_editor": "#0f172a",
+            "texto_principal": "#e2e8f0",
+            "texto_secundario": "#94a3b8",
+            "acento_verde": "#7dd3fc",
+            "acento_azul": "#2563eb",
+            "acento_azul_hover": "#3b82f6",
+            "error": "#f87171",
+            "exito": "#86efac",
+            "borde": "#475569",
+            "separador": "#64748b",
         }
-        
+
         self.root = root
-        self.root.title("Editor Codex - Analizador Sintáctico")
-        self.root.geometry("1600x900")
+        self.root.title("LexiK - Laboratorio de Análisis Léxico, Sintáctico y Semántico")
+        self.root.geometry("1500x880")
+        self.root.minsize(1100, 700)
         self.root.configure(bg=self.COLORES["fondo_oscuro"])
-        
+
         self.estilo = ttk.Style()
         self.estilo.theme_use('clam')
         self._configurar_estilos()
-        
-        self.font = font.Font(family='Consolas', size=12)
-        
-        self.main_frame = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
-        self.main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # Panel izquierdo - Editor
-        left_panel = ttk.Frame(self.main_frame, style='FondoEditor.TFrame')
-        self.main_frame.add(left_panel)
-        
-        self.line_numbers = tk.Text(left_panel, width=4, padx=5, pady=5,
-                                  font=self.font, bg=self.COLORES["fondo_editor"],
-                                  fg=self.COLORES["texto_secundario"], state='disabled',
-                                  wrap=tk.NONE, borderwidth=0)
+        self.font = font.Font(family='Consolas', size=11)
+        self.font_ui = font.Font(family='Segoe UI', size=10)
+        self.font_titulo = font.Font(family='Segoe UI', size=18, weight='bold')
+        self.font_subtitulo = font.Font(family='Segoe UI', size=11)
+        self.font_pequeno = font.Font(family='Segoe UI', size=9)
+        self.font_fase = font.Font(family='Segoe UI', size=9, weight='bold')
+
+        # --- Encabezado ---
+        header = tk.Frame(self.root, bg=self.COLORES["fondo_oscuro"], padx=16, pady=(12, 8))
+        header.pack(fill=tk.X, side=tk.TOP)
+        tk.Label(
+            header, text="LexiK", font=self.font_titulo,
+            bg=self.COLORES["fondo_oscuro"], fg=self.COLORES["texto_principal"]
+        ).pack(anchor='w')
+        tk.Label(
+            header,
+            text="Laboratorio de Análisis Léxico, Sintáctico y Semántico",
+            font=self.font_subtitulo, bg=self.COLORES["fondo_oscuro"],
+            fg=self.COLORES["acento_verde"]
+        ).pack(anchor='w', pady=(2, 0))
+        tk.Label(
+            header,
+            text="Mini-lenguaje educativo en español para Compiladores",
+            font=self.font_pequeno, bg=self.COLORES["fondo_oscuro"],
+            fg=self.COLORES["texto_secundario"]
+        ).pack(anchor='w', pady=(2, 0))
+        tk.Frame(header, bg=self.COLORES["borde"], height=1).pack(fill=tk.X, pady=(10, 0))
+
+        # --- Barra de herramientas ---
+        toolbar = tk.Frame(self.root, bg=self.COLORES["fondo_panel"], padx=12, pady=8)
+        toolbar.pack(fill=tk.X, side=tk.TOP)
+
+        botones = [
+            ("Ejecutar análisis", self.analizar_codigo, 'BotonPrimario.TButton'),
+            ("Cargar ejemplo válido", lambda: self.cargar_ejemplo(self.EJEMPLO_VALIDO), 'Boton.TButton'),
+            ("Cargar error sintáctico", lambda: self.cargar_ejemplo(self.EJEMPLO_SINTACTICO), 'Boton.TButton'),
+            ("Cargar error semántico", lambda: self.cargar_ejemplo(self.EJEMPLO_SEMANTICO), 'Boton.TButton'),
+            ("Limpiar editor", self.limpiar_editor, 'Boton.TButton'),
+        ]
+        for texto, comando, estilo_btn in botones:
+            ttk.Button(toolbar, text=texto, command=comando, style=estilo_btn).pack(
+                side=tk.LEFT, padx=(0, 6)
+            )
+
+        self.estado_label = tk.Label(
+            toolbar, text="Estado: listo",
+            font=self.font_pequeno, bg=self.COLORES["fondo_panel"],
+            fg=self.COLORES["texto_secundario"], padx=12
+        )
+        self.estado_label.pack(side=tk.RIGHT)
+
+        # --- Zona principal (editor | resultados) ---
+        self.main_frame = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
+        self.main_frame.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 12))
+
+        left_panel = ttk.Frame(self.main_frame, style='FondoEditor.TFrame', padding=(0, 0, 4, 0))
+        self.main_frame.add(left_panel, weight=2)
+
+        tk.Label(
+            left_panel, text="Código fuente",
+            font=self.font_pequeno, background=self.COLORES["fondo_editor"],
+            foreground=self.COLORES["texto_secundario"]
+        ).pack(anchor='w', padx=10, pady=(8, 4))
+
+        editor_wrap = tk.Frame(left_panel, bg=self.COLORES["borde"], padx=1, pady=1)
+        editor_wrap.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
+
+        editor_inner = tk.Frame(editor_wrap, bg=self.COLORES["fondo_editor"])
+        editor_inner.pack(fill=tk.BOTH, expand=True)
+
+        self.line_numbers = tk.Text(
+            editor_inner, width=4, padx=8, pady=10,
+            font=self.font, bg=self.COLORES["fondo_editor"],
+            fg=self.COLORES["texto_secundario"], state='disabled',
+            wrap=tk.NONE, borderwidth=0, highlightthickness=0
+        )
         self.line_numbers.pack(side=tk.LEFT, fill=tk.Y)
-        
+
         self.editor = scrolledtext.ScrolledText(
-            left_panel, wrap=tk.WORD, font=self.font,
-            padx=5, pady=5, undo=True, 
+            editor_inner, wrap=tk.NONE, font=self.font,
+            padx=12, pady=10, undo=True,
             bg=self.COLORES["fondo_editor"],
             fg=self.COLORES["texto_principal"],
-            insertbackground=self.COLORES["texto_principal"]
+            insertbackground=self.COLORES["acento_verde"],
+            selectbackground=self.COLORES["acento_azul"],
+            relief=tk.FLAT, borderwidth=0, highlightthickness=0
         )
         self.editor.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        
-        self.editor.config(bd=0, highlightthickness=0)
+        self.editor.insert('1.0', self.TEXTO_INICIAL)
 
-        # Panel derecho - Resultados con pestañas
-        right_panel = ttk.Frame(self.main_frame, style='FondoOscuro.TFrame')
-        self.main_frame.add(right_panel)
-        
-        # Notebook para pestañas
-        self.notebook = ttk.Notebook(right_panel, style='Notebook.TNotebook')
-        self.notebook.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
-        
-        # Pestaña de Tokens
-        token_frame = ttk.Frame(self.notebook, style='FondoBeige.TFrame')
-        self.notebook.add(token_frame, text='Tokens')
-        
-        self.token_panel = ttk.Treeview(token_frame, columns=('No', 'Token', 'Tipo'), 
-                                      style='Treeview.Treeview')
-        self.token_panel.column('No', width=50, anchor='center')
-        self.token_panel.column('Token', width=150, anchor='w')
-        self.token_panel.column('Tipo', width=100, anchor='w')
-        self.token_panel.pack(fill=tk.BOTH, expand=True)
+        right_panel = ttk.Frame(self.main_frame, style='FondoOscuro.TFrame', padding=(4, 0, 0, 0))
+        self.main_frame.add(right_panel, weight=3)
 
-        scroll_token = ttk.Scrollbar(token_frame, orient="vertical", command=self.token_panel.yview)
+        self.right_split = ttk.PanedWindow(right_panel, orient=tk.VERTICAL)
+        self.right_split.pack(fill=tk.BOTH, expand=True)
+
+        notebook_wrap = ttk.Frame(self.right_split, style='FondoOscuro.TFrame')
+        self.right_split.add(notebook_wrap, weight=3)
+
+        self.notebook = ttk.Notebook(notebook_wrap, style='Notebook.TNotebook')
+        self.notebook.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
+
+        token_frame = ttk.Frame(self.notebook, style='FondoPanel.TFrame', padding=4)
+        self.notebook.add(token_frame, text='  Análisis léxico  ')
+
+        self.token_panel = ttk.Treeview(
+            token_frame, columns=('No', 'Token', 'Tipo'), style='Treeview.Treeview', show='headings'
+        )
+        self.token_panel.heading('No', text='#')
+        self.token_panel.heading('Token', text='Lexema')
+        self.token_panel.heading('Tipo', text='Categoría')
+        self.token_panel.column('No', width=45, anchor='center', minwidth=40)
+        self.token_panel.column('Token', width=180, anchor='w', minwidth=80)
+        self.token_panel.column('Tipo', width=140, anchor='w', minwidth=80)
+        self.token_panel.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scroll_token = ttk.Scrollbar(token_frame, orient='vertical', command=self.token_panel.yview)
         scroll_token.pack(side=tk.RIGHT, fill=tk.Y)
         self.token_panel.configure(yscrollcommand=scroll_token.set)
 
-        # Pestaña de Árbol Sintáctico
-        tree_frame = ttk.Frame(self.notebook, style='FondoBeige.TFrame')
-        self.notebook.add(tree_frame, text='Árbol Sintáctico')
-        
-        self.tree_panel = scrolledtext.ScrolledText(tree_frame, wrap=tk.WORD, font=self.font,
-                                                   bg=self.COLORES["fondo_editor"], fg=self.COLORES["acento_verde"])
+        tree_frame = ttk.Frame(self.notebook, style='FondoPanel.TFrame', padding=4)
+        self.notebook.add(tree_frame, text='  AST sintáctico  ')
+
+        self.tree_panel = scrolledtext.ScrolledText(
+            tree_frame, wrap=tk.NONE, font=self.font,
+            padx=10, pady=10, bg=self.COLORES["fondo_editor"],
+            fg=self.COLORES["acento_verde"], insertbackground=self.COLORES["acento_verde"],
+            relief=tk.FLAT, borderwidth=0
+        )
         self.tree_panel.pack(fill=tk.BOTH, expand=True)
 
-        # Panel inferior - Consola
-        console_frame = ttk.Frame(right_panel, style='FondoOscuro.TFrame', height=100)
-        console_frame.pack(fill=tk.X, side=tk.BOTTOM)
-        
-        self.console = scrolledtext.ScrolledText(console_frame, wrap=tk.WORD, font=self.font,
-                                               bg=self.COLORES["fondo_editor"], fg=self.COLORES["error"])
-        self.console.pack(fill=tk.BOTH, expand=True)
+        console_wrap = ttk.Frame(self.right_split, style='FondoOscuro.TFrame')
+        self.right_split.add(console_wrap, weight=2)
 
-        # Barra de herramientas
-        toolbar = ttk.Frame(left_panel, style='FondoOscuro.TFrame')
-        toolbar.pack(fill=tk.X, side=tk.TOP)
-        
-        btn_analizar = ttk.Button(toolbar, text="Analizar", command=self.analizar_codigo, style='Boton.TButton')
-        btn_analizar.pack(side=tk.LEFT, padx=5, pady=5)
+        console_header = tk.Frame(console_wrap, bg=self.COLORES["fondo_oscuro"])
+        console_header.pack(fill=tk.X, padx=8, pady=(6, 2))
+        tk.Label(
+            console_header, text="Resultado del análisis",
+            font=self.font_subtitulo, bg=self.COLORES["fondo_oscuro"],
+            fg=self.COLORES["texto_principal"]
+        ).pack(side=tk.LEFT)
+
+        console_border = tk.Frame(console_wrap, bg=self.COLORES["borde"], padx=1, pady=1)
+        console_border.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
+
+        self.console = scrolledtext.ScrolledText(
+            console_border, wrap=tk.WORD, font=self.font_ui,
+            padx=12, pady=10, height=10,
+            bg=self.COLORES["fondo_editor"], fg=self.COLORES["texto_principal"],
+            insertbackground=self.COLORES["texto_principal"],
+            relief=tk.FLAT, borderwidth=0, state='normal'
+        )
+        self.console.pack(fill=tk.BOTH, expand=True)
+        self.console.tag_configure('exito', foreground=self.COLORES["exito"])
+        self.console.tag_configure('error', foreground=self.COLORES["error"])
+        self.console.tag_configure('fase', foreground=self.COLORES["acento_verde"], font=self.font_fase)
+        self.console.tag_configure('info', foreground=self.COLORES["texto_secundario"])
+        self.console.insert(tk.END, "Pulse «Ejecutar análisis» para iniciar el pipeline.\n", 'info')
 
         self.editor.bind('<KeyRelease>', self.actualizar_numeros_linea)
         self.actualizar_numeros_linea()
+        self.root.after(150, self._ajustar_proporciones_paneles)
 
     def _configurar_estilos(self):
-        self.estilo.configure('FondoOscuro.TFrame', background=self.COLORES["fondo_oscuro"])
-        self.estilo.configure('FondoEditor.TFrame', background=self.COLORES["fondo_editor"])
-        self.estilo.configure('FondoBeige.TFrame', background=self.COLORES["fondo_beige"])
-        self.estilo.configure('Boton.TButton', foreground=self.COLORES["texto_principal"],
-                            background=self.COLORES["acento_azul"], bordercolor=self.COLORES["borde"])
-        self.estilo.configure('Notebook.TNotebook', background=self.COLORES["fondo_oscuro"],
-                             tabmargins=[5, 5, 5, 0])
-        self.estilo.configure('Treeview.Treeview', background=self.COLORES["fondo_editor"],
-                            fieldbackground=self.COLORES["fondo_editor"], foreground=self.COLORES["texto_principal"])
+        c = self.COLORES
+        self.estilo.configure('FondoOscuro.TFrame', background=c["fondo_oscuro"])
+        self.estilo.configure('FondoEditor.TFrame', background=c["fondo_editor"])
+        self.estilo.configure('FondoPanel.TFrame', background=c["fondo_panel"])
+        self.estilo.configure('FondoBeige.TFrame', background=c["fondo_beige"])
+        self.estilo.configure(
+            'BotonPrimario.TButton',
+            foreground=c["texto_principal"], background=c["acento_azul"],
+            bordercolor=c["borde"], padding=(14, 8), font=('Segoe UI', 10, 'bold')
+        )
+        self.estilo.map(
+            'BotonPrimario.TButton',
+            background=[('active', c["acento_azul_hover"]), ('pressed', c["acento_azul"])]
+        )
+        self.estilo.configure(
+            'Boton.TButton',
+            foreground=c["texto_principal"], background=c["fondo_beige"],
+            bordercolor=c["borde"], padding=(10, 6), font=('Segoe UI', 9)
+        )
+        self.estilo.map('Boton.TButton', background=[('active', c["fondo_panel"])])
+        self.estilo.configure(
+            'Notebook.TNotebook', background=c["fondo_oscuro"], borderwidth=0, tabmargins=(4, 4, 4, 0)
+        )
+        self.estilo.configure(
+            'TNotebook.Tab',
+            background=c["fondo_beige"], foreground=c["texto_secundario"],
+            padding=(14, 8), font=('Segoe UI', 9)
+        )
+        self.estilo.map(
+            'TNotebook.Tab',
+            background=[('selected', c["fondo_editor"])],
+            foreground=[('selected', c["texto_principal"])]
+        )
+        self.estilo.configure(
+            'Treeview.Treeview',
+            background=c["fondo_editor"], fieldbackground=c["fondo_editor"],
+            foreground=c["texto_principal"], rowheight=24, borderwidth=0
+        )
+        self.estilo.configure(
+            'Treeview.Heading',
+            background=c["fondo_panel"], foreground=c["texto_principal"],
+            font=('Segoe UI', 9, 'bold')
+        )
+
+    def _ajustar_proporciones_paneles(self):
+        try:
+            self.root.update_idletasks()
+            ancho = self.main_frame.winfo_width()
+            if ancho > 200:
+                self.main_frame.sashpos(0, int(ancho * 0.42))
+            alto = self.right_split.winfo_height()
+            if alto > 200:
+                self.right_split.sashpos(0, int(alto * 0.58))
+        except tk.TclError:
+            pass
+
+    def _actualizar_estado(self, texto, tipo='listo'):
+        colores = {
+            'listo': self.COLORES["texto_secundario"],
+            'ok': self.COLORES["exito"],
+            'error': self.COLORES["error"],
+        }
+        self.estado_label.config(text=f"Estado: {texto}", fg=colores.get(tipo, colores['listo']))
+
+    def cargar_ejemplo(self, codigo):
+        self.editor.delete('1.0', tk.END)
+        self.editor.insert('1.0', codigo)
+        self.actualizar_numeros_linea()
+        self._actualizar_estado('listo')
+
+    def limpiar_editor(self):
+        self.editor.delete('1.0', tk.END)
+        self.actualizar_numeros_linea()
+        self._actualizar_estado('listo')
+
+    def _consola_seccion(self, titulo):
+        self.console.insert(tk.END, f"\n── {titulo} ──\n", 'fase')
 
     def actualizar_numeros_linea(self, event=None):
         lineas = self.editor.get('1.0', 'end-1c').split('\n')
@@ -865,48 +1046,53 @@ class CodexEditor:
         self.line_numbers.config(state='disabled')
 
     def analizar_codigo(self):
+        self._actualizar_estado('analizando', 'listo')
         self.token_panel.delete(*self.token_panel.get_children())
         self.tree_panel.delete('1.0', tk.END)
         self.console.delete('1.0', tk.END)
-        
+
         codigo = self.editor.get('1.0', tk.END)
         tokens = tokenizar(codigo)
-        
-        # Mostrar tokens
+
         for i, token in enumerate(tokens, 1):
             self.token_panel.insert('', 'end', values=(i, token.valor, token.tipo))
-        
-        # Análisis sintáctico
+
         analizador = AnalizadorSintactico(tokens)
         ast = analizador.programa()
         self.tree_panel.insert(tk.END, self.formatear_ast(ast, 0, True, ""))
 
+        self._consola_seccion("Fase sintáctica")
         if analizador.errores_sintacticos:
-            self.console.insert(tk.END, "\n".join(analizador.errores_sintacticos) + "\n")
+            self.console.insert(tk.END, "\n".join(analizador.errores_sintacticos) + "\n", 'error')
         else:
-            self.console.insert(tk.END, "Análisis sintactico completado sin errores\n", 'exito')
+            self.console.insert(tk.END, "Fase sintáctica completada sin errores.\n", 'exito')
 
-        # Análisis semántico
         from analizador_semantico import AnalizadorSemantico
         analizador_sem = AnalizadorSemantico(ast)
         errores_semanticos = analizador_sem.analizar()
 
+        self._consola_seccion("Fase semántica")
         if errores_semanticos:
-            self.console.insert(tk.END, "\n".join(errores_semanticos) + "\n")
+            self.console.insert(tk.END, "\n".join(errores_semanticos) + "\n", 'error')
         else:
-            self.console.insert(tk.END, "Análisis semántico completado sin errores\n", 'exito')
+            self.console.insert(tk.END, "Fase semántica completada sin errores.\n", 'exito')
 
-        # Evaluación (interpretación) solo sin errores sintácticos ni semánticos
+        self._consola_seccion("Evaluación")
         if not analizador.errores_sintacticos and not errores_semanticos:
             from evaluador import Evaluador
             ejecutor = Evaluador(ast)
             salida = ejecutor.ejecutar()
             for linea in salida:
-                self.console.insert(tk.END, linea + "\n")
+                self.console.insert(tk.END, linea + "\n", 'exito')
         elif analizador.errores_sintacticos:
-            self.console.insert(tk.END, "Evaluación omitida por errores sintácticos.\n")
+            self.console.insert(tk.END, "Evaluación omitida por errores sintácticos.\n", 'info')
         elif errores_semanticos:
-            self.console.insert(tk.END, "Evaluación omitida por errores semánticos.\n")
+            self.console.insert(tk.END, "Evaluación omitida por errores semánticos.\n", 'info')
+
+        if analizador.errores_sintacticos or errores_semanticos:
+            self._actualizar_estado('errores detectados', 'error')
+        else:
+            self._actualizar_estado('análisis completado', 'ok')
 
     def formatear_ast(self, nodo, nivel=0, es_ultimo=True, prefijo=""):
         """

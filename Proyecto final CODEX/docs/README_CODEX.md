@@ -1,8 +1,10 @@
 # Editor Codex — Analizador Sintáctico
 
+> **Nota (Fase 6):** la interfaz del proyecto se presenta como **LexiK** — *Laboratorio de Análisis Léxico, Sintáctico y Semántico*. Ver documentación actualizada en [`README_LEXIK.md`](README_LEXIK.md). El mini-lenguaje sigue siendo **Codex**; LexiK es la adaptación académica del entorno, no un reemplazo completo del código base.
+
 ## Descripción general
 
-**Editor Codex** es una aplicación de escritorio en Python que implementa un **mini-lenguaje educativo** llamado **Codex**. El programa permite escribir código en un editor, ejecutar el pipeline de análisis y visualizar tokens, árbol sintáctico (AST) y mensajes de la consola integrada.
+**Editor Codex** (ahora con interfaz **LexiK**) es una aplicación de escritorio en Python que implementa un **mini-lenguaje educativo** llamado **Codex**. El programa permite escribir código en un editor, ejecutar el pipeline de análisis y visualizar tokens, árbol sintáctico (AST) y mensajes de la consola integrada.
 
 No es un compilador industrial completo: es un **prototipo académico** orientado a demostrar las fases principales de un compilador (léxico, sintáctico, semántico e interpretación parcial).
 
@@ -32,7 +34,7 @@ cd "c:\Users\franc\prueba\Proyecto final CODEX"
 python analizador_sintactico_codex_final.py
 ```
 
-En la ventana, escribir código en el editor y pulsar **Analizar**.
+En la ventana LexiK, escribir código en el editor y pulsar **Ejecutar análisis**.
 
 ## Flujo del sistema
 
@@ -97,3 +99,4 @@ Copia de seguridad de los `.py` principales (pre-mejoras documentadas en bitáco
 - `GRAMATICA_BNF.md` — gramática reconocida por el parser.
 - `SEMANTICA_Y_PRUEBAS.md` — reglas semánticas y casos de demo.
 - `BITACORA_CAMBIOS.md` — historial de fases de estabilización.
+- `README_LEXIK.md` — identidad LexiK e interfaz actualizada.
