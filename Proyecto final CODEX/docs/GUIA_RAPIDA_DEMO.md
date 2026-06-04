@@ -8,8 +8,10 @@ Hoja para tener abierta durante la exposición. **No requiere modificar código.
 
 ```powershell
 cd "c:\Users\franc\prueba\Proyecto final CODEX"
-python analizador_sintactico_codex_final.py
+python lexik.py
 ```
+
+*Legacy (misma app):* `python analizador_sintactico_codex_final.py`
 
 ---
 

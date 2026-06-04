@@ -228,6 +228,29 @@ elif errores_semanticos:
 
 ---
 
+## Fase 13 — Migración de identidad principal a LexiK mediante lanzador y actualización documental
+
+**Fecha:** 04/06/2026 (continuación)
+
+**Objetivo:** identidad de ejecución y documentación alineada a **LexiK** sin renombrar archivos ni carpeta, ni alterar el compilador.
+
+**Cambios:**
+
+| Elemento | Detalle |
+|----------|---------|
+| `lexik.py` | Lanzador que importa `CodexEditor` desde `analizador_sintactico_codex_final.py` |
+| Comando principal | `python lexik.py` en README_LEXIK, GUIA_RAPIDA_DEMO, DEFENSA_FINAL_LEXIK, SEMANTICA_Y_PRUEBAS |
+| Comando legacy | `python analizador_sintactico_codex_final.py` documentado como alternativa compatible |
+| GUI | Texto inicial del editor prioriza LexiK / mini-lenguaje |
+| `SEMANTICA_Y_PRUEBAS.md` | Título del proyecto: Proyecto LexiK |
+| `MAPA_CODIGO_LEXIK.md` | Entrada `lexik.py` en sección GUI |
+
+**No modificado:** parser, tokens, semántica, evaluador, nombre de `analizador_sintactico_codex_final.py`, carpeta `Proyecto final CODEX`, `README_CODEX.md` (salvo redirección existente), `LENGUAJE_CODEX.md`, carpeta backup, menciones históricas en fases 0–12.
+
+**Justificación académica:** comando memorable para defensa y entrega; trazabilidad Codex preservada en bitácora y documentos históricos.
+
+---
+
 ## Estado al cierre de bitácora
 
-Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con interfaz **LexiK** (Fase 11) y limitaciones explícitas. Respaldo disponible para reversión manual si fuera necesario.
+Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con identidad **LexiK** (Fase 13) y limitaciones explícitas. Respaldo disponible para reversión manual si fuera necesario.

@@ -34,10 +34,12 @@ Sin dependencias externas.
 
 ```powershell
 cd "c:\Users\franc\prueba\Proyecto final CODEX"
-python analizador_sintactico_codex_final.py
+python lexik.py
 ```
 
 En la ventana **LexiK**, escribir código y pulsar **Ejecutar análisis**.
+
+**Comando alternativo (legacy):** `python analizador_sintactico_codex_final.py` — mismo comportamiento; se mantiene por compatibilidad con entregas anteriores.
 
 ## Interfaz (Fase 6)
 
@@ -61,7 +63,8 @@ En la ventana **LexiK**, escribir código y pulsar **Ejecutar análisis**.
 
 | Archivo | Función |
 |---------|---------|
-| `analizador_sintactico_codex_final.py` | Tokens, parser, GUI (`CodexEditor`), pipeline |
+| `lexik.py` | **Lanzador** recomendado de la aplicación LexiK |
+| `analizador_sintactico_codex_final.py` | Tokens, parser, GUI (`CodexEditor`), pipeline (módulo principal) |
 | `analizador_semantico.py` | Análisis semántico |
 | `evaluador.py` | Interpretación parcial |
 

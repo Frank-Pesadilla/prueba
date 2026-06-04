@@ -67,7 +67,7 @@ Permite **visualizar y explicar** las fases principales de un compilador sobre u
 
 | Paso | Acción | Qué decir / mostrar |
 |------|--------|---------------------|
-| 1 | Ejecutar `python analizador_sintactico_codex_final.py` | “Este es LexiK, nuestro laboratorio de compiladores para Codex.” |
+| 1 | Ejecutar `python lexik.py` | “Este es LexiK, nuestro laboratorio de compiladores para el mini-lenguaje Codex.” |
 | 2 | Señalar etiqueta de **flujo** y barra de estado | “El flujo es léxico → sintáctico → semántico → evaluación.” |
 | 3 | Clic en **Ejemplo avanzado** | “Cargamos un programa con `mientras`, acumulador y bloques.” |
 | 4 | Clic en **Ejecutar análisis** | “Se ejecutan las fases en orden.” |

@@ -1,4 +1,4 @@
-# Semántica y pruebas — Proyecto Codex
+# Semántica y pruebas — Proyecto LexiK
 
 ## Tabla de símbolos
 
@@ -240,7 +240,9 @@ Para la demo académica, usar el **programa válido (a)** como script principal.
 
 ```powershell
 cd "c:\Users\franc\prueba\Proyecto final CODEX"
-python analizador_sintactico_codex_final.py
+python lexik.py
 ```
+
+*Comando legacy:* `python analizador_sintactico_codex_final.py`
 
 Pegar cada caso → **Ejecutar análisis** → revisar Análisis léxico, AST sintáctico y Resultado del análisis.

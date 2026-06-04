@@ -79,7 +79,8 @@ Mini-lenguaje **Codex** · entorno **LexiK** · Python 3 + Tkinter.
 
 | Parte | Archivo | Clase / función | Qué hace | Explicación oral |
 |-------|---------|-----------------|----------|------------------|
-| Aplicación | `analizador_sintactico_codex_final.py` | `CodexEditor` (~l.749) | Ventana LexiK | “Une editor, pestañas y consola” |
+| Lanzador | `lexik.py` | `main` | Importa `CodexEditor` y abre Tk | “Comando recomendado: `python lexik.py`” |
+| Aplicación | `analizador_sintactico_codex_final.py` | `CodexEditor` (~l.749) | Ventana LexiK | “Módulo principal; une editor, pestañas y consola” |
 | Pipeline | mismo | `analizar_codigo()` (~l.1089+) | tokenizar → parse → sem → eval | “Un botón ejecuta todas las fases” |
 | Visualizar AST | mismo | `formatear_ast()` | Texto tipo árbol | “Mostramos el AST para la docente” |
 | Ejemplos | mismo | `EJEMPLO_*`, `cargar_ejemplo()` | Carga código en editor | “Demos reproducibles” |
@@ -109,7 +110,7 @@ elif errores_semanticos:
 | `LENGUAJE_CODEX.md` | Léxico, ejemplos válidos/inválidos |
 | `GRAMATICA_BNF.md` | Gramática del parser |
 | `SEMANTICA_Y_PRUEBAS.md` | Reglas y casos de prueba |
-| `BITACORA_CAMBIOS.md` | Fases 0–11 del proyecto |
+| `BITACORA_CAMBIOS.md` | Fases 0–13 del proyecto |
 | `DEFENSA_FINAL_LEXIK.md` | Guion y preguntas para defensa |
 | `GUIA_RAPIDA_DEMO.md` | Hoja rápida en vivo |
 
@@ -118,6 +119,8 @@ elif errores_semanticos:
 ## Diagrama de dependencias entre archivos
 
 ```
+lexik.py  →  importa analizador_sintactico_codex_final.CodexEditor
+
 analizador_sintactico_codex_final.py
     ├── tokenizar, Token, AnalizadorSintactico  (léxico + sintaxis)
     └── CodexEditor.analizar_codigo()

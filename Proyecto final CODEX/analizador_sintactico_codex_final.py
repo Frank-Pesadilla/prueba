@@ -780,7 +780,7 @@ mientras contador > 0:
     }
 mostrar(suma)"""
 
-    TEXTO_INICIAL = """# Escriba código Codex o use los botones de ejemplo en la barra superior.
+    TEXTO_INICIAL = """# Escriba código del mini-lenguaje o use los ejemplos de LexiK en la barra superior.
 # Luego pulse «Ejecutar análisis».
 entero x = 0
 mostrar(x)

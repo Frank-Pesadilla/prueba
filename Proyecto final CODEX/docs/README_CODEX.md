@@ -1,6 +1,6 @@
 # Editor Codex — Analizador Sintáctico
 
-> **Nota (Fase 6):** la interfaz del proyecto se presenta como **LexiK** — *Laboratorio de Análisis Léxico, Sintáctico y Semántico*. Ver documentación actualizada en [`README_LEXIK.md`](README_LEXIK.md). El mini-lenguaje sigue siendo **Codex**; LexiK es la adaptación académica del entorno, no un reemplazo completo del código base.
+> **Nota (Fase 6 / Fase 13):** la interfaz del proyecto se presenta como **LexiK**. Documentación y ejecución actuales: [`README_LEXIK.md`](README_LEXIK.md) — comando principal `python lexik.py`. El mini-lenguaje sigue siendo **Codex**; LexiK es el laboratorio que lo analiza.
 
 ## Descripción general
 
@@ -34,7 +34,9 @@ cd "c:\Users\franc\prueba\Proyecto final CODEX"
 python analizador_sintactico_codex_final.py
 ```
 
-En la ventana LexiK, escribir código en el editor y pulsar **Ejecutar análisis**.
+**Ejecución actual (LexiK):** `python lexik.py` — ver `README_LEXIK.md`.
+
+En la ventana LexiK, escribir código en el editor y pulsar **Ejecutar análisis**. Este documento conserva el nombre histórico *Editor Codex*; el comando `python analizador_sintactico_codex_final.py` sigue siendo válido (legacy).
 
 ## Flujo del sistema
 
