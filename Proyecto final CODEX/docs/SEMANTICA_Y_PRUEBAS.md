@@ -178,6 +178,36 @@ mostrar(a)
 
 ---
 
+### e) Ejemplo avanzado (defensa — botón «Ejemplo avanzado»)
+
+**Código:**
+
+```text
+entero contador = 3
+entero suma = 0
+mientras contador > 0:
+    {
+        suma = suma + contador
+        contador = contador - 1
+    }
+mostrar(suma)
+```
+
+**Conceptos demostrados:** declaraciones múltiples, ciclo `mientras`, comparación, bloque con llaves `{ }`, asignaciones acumulativas, aritmética y `mostrar`.
+
+**Resultado esperado:**
+
+| Fase | Resultado |
+|------|-----------|
+| Sintáctico / Semántico | Sin errores |
+| Evaluador | Salida: `6` (suma 3 + 2 + 1) |
+
+**Advertencia para defensa:** en Codex, un `mientras` sin llaves solo incluye **una** sentencia en el cuerpo del ciclo. Para varias instrucciones (p. ej. acumular y decrementar), use **llaves** `{ ... }`; de lo contrario el evaluador puede no decrementar el contador y el ciclo no termina.
+
+**Uso en GUI:** pulsar **Ejemplo avanzado** → **Ejecutar análisis** (el botón no ejecuta solo).
+
+---
+
 ## Interpretación: alcance del evaluador
 
 Aunque el programa pase semántica y sintaxis, el evaluador solo ejecuta de forma fiable:

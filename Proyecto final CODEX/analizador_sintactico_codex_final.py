@@ -763,6 +763,15 @@ si a > 5
 a = "hola"
 mostrar(a)"""
 
+    EJEMPLO_AVANZADO = """entero contador = 3
+entero suma = 0
+mientras contador > 0:
+    {
+        suma = suma + contador
+        contador = contador - 1
+    }
+mostrar(suma)"""
+
     TEXTO_INICIAL = """# Escriba código Codex o use los botones de ejemplo en la barra superior.
 # Luego pulse «Ejecutar análisis».
 entero x = 0
@@ -804,8 +813,8 @@ mostrar(x)
         self.font_fase = font.Font(family='Segoe UI', size=9, weight='bold')
 
         # --- Encabezado ---
-        header = tk.Frame(self.root, bg=self.COLORES["fondo_oscuro"], padx=16, pady=(12, 8))
-        header.pack(fill=tk.X, side=tk.TOP)
+        header = tk.Frame(self.root, bg=self.COLORES["fondo_oscuro"], padx=16)
+        header.pack(fill=tk.X, side=tk.TOP, pady=(12, 8))
         tk.Label(
             header, text="LexiK", font=self.font_titulo,
             bg=self.COLORES["fondo_oscuro"], fg=self.COLORES["texto_principal"]
@@ -831,6 +840,7 @@ mostrar(x)
         botones = [
             ("Ejecutar análisis", self.analizar_codigo, 'BotonPrimario.TButton'),
             ("Cargar ejemplo válido", lambda: self.cargar_ejemplo(self.EJEMPLO_VALIDO), 'Boton.TButton'),
+            ("Ejemplo avanzado", self.cargar_ejemplo_avanzado, 'Boton.TButton'),
             ("Cargar error sintáctico", lambda: self.cargar_ejemplo(self.EJEMPLO_SINTACTICO), 'Boton.TButton'),
             ("Cargar error semántico", lambda: self.cargar_ejemplo(self.EJEMPLO_SEMANTICO), 'Boton.TButton'),
             ("Limpiar editor", self.limpiar_editor, 'Boton.TButton'),
@@ -1023,11 +1033,14 @@ mostrar(x)
         }
         self.estado_label.config(text=f"Estado: {texto}", fg=colores.get(tipo, colores['listo']))
 
-    def cargar_ejemplo(self, codigo):
+    def cargar_ejemplo(self, codigo, estado='listo'):
         self.editor.delete('1.0', tk.END)
         self.editor.insert('1.0', codigo)
         self.actualizar_numeros_linea()
-        self._actualizar_estado('listo')
+        self._actualizar_estado(estado)
+
+    def cargar_ejemplo_avanzado(self):
+        self.cargar_ejemplo(self.EJEMPLO_AVANZADO, estado='ejemplo avanzado cargado')
 
     def limpiar_editor(self):
         self.editor.delete('1.0', tk.END)

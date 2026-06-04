@@ -169,6 +169,26 @@ elif errores_semanticos:
 
 ---
 
+## Fase 9 — Adición de ejemplo avanzado para defensa técnica
+
+**Fecha:** 04/06/2026 (continuación)
+
+**Objetivo:** botón en la barra de herramientas que carga un programa probado (`mientras` + acumulador) para la exposición ante docente.
+
+**Cambios:**
+
+- Constante `EJEMPLO_AVANZADO` en `CodexEditor`.
+- Botón **Ejemplo avanzado** (solo carga editor; no ejecuta análisis automático).
+- Método `cargar_ejemplo_avanzado()` reutiliza `cargar_ejemplo()` con estado *ejemplo avanzado cargado*.
+- Parámetro opcional `estado` en `cargar_ejemplo()` para mensajes de barra de estado.
+- Documentación en `SEMANTICA_Y_PRUEBAS.md` (caso e) ejemplo avanzado).
+
+**Salida esperada al ejecutar análisis:** `6`.
+
+**No modificado:** tokens, parser, `analizar_codigo()`, `analizador_semantico.py`, `evaluador.py`.
+
+---
+
 ## Estado al cierre de bitácora
 
-Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con interfaz **LexiK** (Fase 7) y limitaciones explícitas. Respaldo disponible para reversión manual si fuera necesario.
+Proyecto **estable para demo básica** del subconjunto documentado en `SEMANTICA_Y_PRUEBAS.md`, con interfaz **LexiK** (Fase 9) y limitaciones explícitas. Respaldo disponible para reversión manual si fuera necesario.
