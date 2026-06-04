@@ -1,0 +1,202 @@
+# Semántica y pruebas — Proyecto Codex
+
+## Tabla de símbolos
+
+Implementada en `AnalizadorSemantico` como un diccionario Python:
+
+```text
+tabla_simbolos : { nombre_variable → tipo_declarado }
+```
+
+| Aspecto | Comportamiento actual |
+|---------|----------------------|
+| Ámbito | **Global único** para todo el programa |
+| Inserción | Al procesar una `declaracion` exitosa |
+| Consulta | En `asignacion` y al inferir tipo de un `identificador` en expresiones |
+| Funciones / parámetros | **No** se registran en la tabla |
+| Variable de `para` | **No** se declara automáticamente en la tabla |
+
+---
+
+## Reglas semánticas implementadas
+
+| Regla | Descripción breve |
+|-------|-------------------|
+| R1 | No redeclarar una variable en el mismo ámbito |
+| R2 | No usar en asignación una variable no declarada |
+| R3 | Compatibilidad de tipos en inicialización y asignación |
+| R4 | Promoción implícita: `entero` → `decimal` |
+| R5 | Recorrido de expresiones en `si`, `para`, `mientras`, `mostrar`, `retornar` (sin validar tipo de condición) |
+
+### R1 — No redeclarar variables
+
+Al analizar `declaracion`, si el identificador ya existe en `tabla_simbolos`:
+
+```text
+Error: Variable 'nombre' ya declarada.
+```
+
+### R2 — No usar variables no declaradas
+
+En `asignacion`, si el identificador no está en la tabla:
+
+```text
+Error: Variable 'nombre' no ha sido declarada.
+```
+
+### R3 — Compatibilidad de tipos
+
+En declaración con inicialización y en asignación, se compara el tipo de la variable con el tipo inferido de la expresión. Si no son compatibles:
+
+```text
+Error: No se puede asignar un valor de tipo 'X' a la variable 'Y' (nombre).
+```
+
+Tipos inferidos en expresiones: literales (`entero`, `decimal`, `texto`, `booleano`), `arreglo` literal, identificadores conocidos; expresiones binarias con tipos distintos → `"desconocido"`.
+
+### R4 — Promoción entero → decimal
+
+En `tipos_compatibles`:
+
+- `tipo_var == tipo_valor` → válido.
+- `tipo_var == "decimal"` y `tipo_valor == "entero"` → válido.
+- Cualquier otro par → inválido.
+
+---
+
+## Limitaciones semánticas conocidas
+
+- No valida que condiciones de `si`/`mientras` sean `booleano`.
+- No analiza cuerpos de `definicion_funcion` (bloque `pass`).
+- No valida `según`, `intentar`, `leer`, llamadas a función.
+- Tipos `caracter`, `lista`, `diccionario` casi sin reglas específicas.
+- Sin detección de variables no declaradas **en expresiones** (solo en asignación directa).
+- Sin ámbitos anidados ni tabla para parámetros.
+- Errores en una sola pasada; no hay recuperación semántica formal.
+
+---
+
+## Flujo de evaluación (Fase 2)
+
+El evaluador en `evaluador.py` solo se invoca desde la GUI si:
+
+1. `errores_sintacticos` está vacío, **y**
+2. `errores_semanticos` está vacío.
+
+Mensajes si se omite la evaluación:
+
+- *Evaluación omitida por errores sintácticos.*
+- *Evaluación omitida por errores semánticos.*
+
+---
+
+## Casos de prueba para demo
+
+### a) Programa válido
+
+**Código:**
+
+```text
+entero a = 10
+entero b = 5
+mostrar(a + b)
+si a > b:
+    mostrar(1)
+sino:
+    mostrar(0)
+```
+
+**Resultado esperado:**
+
+| Fase | Resultado |
+|------|-----------|
+| Tokens | Lista visible en pestaña Tokens (tipos, lexemas) |
+| Sintáctico | Mensaje: *Análisis sintactico completado sin errores* |
+| AST | Árbol visible **una sola vez** |
+| Semántico | *Análisis semántico completado sin errores* |
+| Evaluador | Ejecuta; consola: `15` y `1` (cada uno en su línea) |
+
+---
+
+### b) Error sintáctico
+
+**Código:**
+
+```text
+entero a = 10
+si a > 5
+    mostrar(a)
+```
+
+**Resultado esperado:**
+
+| Fase | Resultado |
+|------|-----------|
+| Sintáctico | Al menos un error, p. ej. *Se esperaba ':', se encontró 'mostrar'* |
+| Evaluador | **No** ejecuta |
+| Consola | *Evaluación omitida por errores sintácticos.* |
+| Salida numérica | No debe aparecer salida de `mostrar` |
+
+---
+
+### c) Error semántico
+
+**Código:**
+
+```text
+entero a = 10
+a = "hola"
+mostrar(a)
+```
+
+**Resultado esperado:**
+
+| Fase | Resultado |
+|------|-----------|
+| Sintáctico | Sin errores (si el programa es sintácticamente correcto) |
+| Semántico | *Error: No se puede asignar un valor de tipo 'texto' a la variable 'entero' (a).* (en línea separada) |
+| Evaluador | **No** ejecuta |
+| Consola | *Evaluación omitida por errores semánticos.* |
+| Salida | **No** debe imprimir `"hola"` |
+
+---
+
+### d) Ejemplo de tokens (fragmento)
+
+**Código:** `entero x = 5`
+
+**Tokens esperados (orden aproximado):**
+
+| # | Lexema | Tipo |
+|---|--------|------|
+| 1 | `entero` | `TIPO_DATO` |
+| 2 | `x` | `IDENTIFICADOR` |
+| 3 | `=` | `ASIGNACION` |
+| 4 | `5` | `NUMERO` |
+
+Útil para demostrar la fase léxica en la pestaña **Tokens** sin ejecutar el evaluador.
+
+---
+
+## Interpretación: alcance del evaluador
+
+Aunque el programa pase semántica y sintaxis, el evaluador solo ejecuta de forma fiable:
+
+- `declaracion`, `asignacion`, `mostrar`
+- `si` / `sino`
+- `mientras`
+
+Operadores soportados en evaluación: `+ - * / == != < > <= >= y o` (no `%`, `**`, unario `no`).
+
+Para la demo académica, usar el **programa válido (a)** como script principal.
+
+---
+
+## Comandos de verificación
+
+```powershell
+cd "c:\Users\franc\prueba\Proyecto final CODEX"
+python analizador_sintactico_codex_final.py
+```
+
+Pegar cada caso → **Analizar** → revisar Tokens, Árbol Sintáctico y consola.

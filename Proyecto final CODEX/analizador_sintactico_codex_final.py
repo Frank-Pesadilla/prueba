@@ -879,33 +879,34 @@ class CodexEditor:
         # Análisis sintáctico
         analizador = AnalizadorSintactico(tokens)
         ast = analizador.programa()
-        # En el método analizar_codigo:
         self.tree_panel.insert(tk.END, self.formatear_ast(ast, 0, True, ""))
-        
-        # Mostrar AST
-        self.tree_panel.insert(tk.END, self.formatear_ast(ast))
+
+        if analizador.errores_sintacticos:
+            self.console.insert(tk.END, "\n".join(analizador.errores_sintacticos) + "\n")
+        else:
+            self.console.insert(tk.END, "Análisis sintactico completado sin errores\n", 'exito')
+
         # Análisis semántico
         from analizador_semantico import AnalizadorSemantico
         analizador_sem = AnalizadorSemantico(ast)
         errores_semanticos = analizador_sem.analizar()
 
         if errores_semanticos:
-            self.console.insert(tk.END, "".join(errores_semanticos))
+            self.console.insert(tk.END, "\n".join(errores_semanticos) + "\n")
         else:
             self.console.insert(tk.END, "Análisis semántico completado sin errores\n", 'exito')
 
-        # Evaluación (interpretación)
-        from evaluador import Evaluador
-        ejecutor = Evaluador(ast)
-        salida = ejecutor.ejecutar()
-        for linea in salida:
-            self.console.insert(tk.END, linea + "")
-
-        # Mostrar errores
-        if analizador.errores_sintacticos:
-            self.console.insert(tk.END, "".join(analizador.errores_sintacticos))
-        else:
-            self.console.insert(tk.END, "\nAnálisis sintactico completado sin errores\n", 'exito')
+        # Evaluación (interpretación) solo sin errores sintácticos ni semánticos
+        if not analizador.errores_sintacticos and not errores_semanticos:
+            from evaluador import Evaluador
+            ejecutor = Evaluador(ast)
+            salida = ejecutor.ejecutar()
+            for linea in salida:
+                self.console.insert(tk.END, linea + "\n")
+        elif analizador.errores_sintacticos:
+            self.console.insert(tk.END, "Evaluación omitida por errores sintácticos.\n")
+        elif errores_semanticos:
+            self.console.insert(tk.END, "Evaluación omitida por errores semánticos.\n")
 
     def formatear_ast(self, nodo, nivel=0, es_ultimo=True, prefijo=""):
         """
